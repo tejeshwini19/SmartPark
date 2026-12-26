@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Choose parking location | SMARTPARK{% endblock %}
+{% block content %}
+<div class="page-heading location-page-heading">
+  <div><div class="eyebrow">CUSTOMER DASHBOARD</div><h1>Choose a parking location</h1><p class="muted">Select the place where you want to park. Every location has its own live slots and bookings.</p></div>
+  <div class="price-chip">₹20 <span>/ hour</span></div>
+</div>
+<div class="location-help notice info"><strong>How it works:</strong> Choose a location below to view its map, parking spaces and current availability. These are sample Bengaluru locations; the administrator can edit the actual address and map pin.</div>
+<div class="location-card-grid">
+  {% for card in location_cards %}
+    {% set loc = card.location %}
+    <article class="location-card">
+      <div class="location-card-map"><iframe title="Map for {{ loc['name'] }}" src="{{ card.embed_url }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <div class="location-card-body">
+        <div class="location-card-top"><span class="location-type-tag">PARKING LOCATION</span><span class="location-live"><i></i> Live</span></div>
+        <h2>{{ loc['name'] }}</h2>
+        <p class="location-address">{{ loc['address'] }}</p>
+        {% if loc['description'] %}<p class="location-description">{{ loc['description'] }}</p>{% endif %}
+        <div class="location-mini-stats">
+          <div><strong>{{ card.total }}</strong><span>Total slots</span></div>
+          <div><strong class="green-text">{{ card.counts['Available'] }}</strong><span>Available</span></div>
+          <div><strong>{{ card.counts['Reserved'] + card.counts['Occupied'] + card.counts['Time Limit Exceeded'] }}</strong><span>In use</span></div>
+        </div>
+        <div class="location-card-actions"><a class="button primary" href="{{ url_for('parking_location', location_id=loc['id']) }}">View parking slots</a><a class="map-text-link" href="{{ card.map_url }}" target="_blank" rel="noopener">Open map ↗</a></div>
+      </div>
+    </article>
+  {% else %}
+    <div class="empty-locations"><h2>No active parking locations</h2><p>Ask the administrator to add or activate a parking location.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

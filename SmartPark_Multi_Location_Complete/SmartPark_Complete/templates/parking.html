@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ location['name'] }} | SMARTPARK{% endblock %}
+{% block content %}
+<div class="location-detail-top"><a class="back-link" href="{{ url_for('parking') }}">← All parking locations</a><a class="map-text-link" href="{{ map_url }}" target="_blank" rel="noopener">Open directions in OpenStreetMap ↗</a></div>
+<div class="page-heading location-detail-heading">
+  <div><div class="eyebrow">SELECTED PARKING LOCATION</div><h1>{{ location['name'] }}</h1><p class="muted">{{ location['address'] }}</p>{% if location['description'] %}<p class="location-description">{{ location['description'] }}</p>{% endif %}</div>
+  <div class="price-chip">₹20 <span>/ hour</span></div>
+</div>
+<section class="location-map-panel">
+  <div class="location-map-copy"><div class="eyebrow">LOCATION MAP</div><h2>Find this parking area</h2><p>{{ location['address'] }}</p><small>Map pin: {{ '%.5f'|format(location['latitude']) }}, {{ '%.5f'|format(location['longitude']) }}</small><a class="button secondary" href="{{ map_url }}" target="_blank" rel="noopener">Open larger map ↗</a></div>
+  <div class="location-map-frame"><iframe title="Map showing {{ location['name'] }}" src="{{ map_embed_url }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+</section>
+<section class="stat-grid parking-stat-grid">
+  <div class="stat-card"><span>Total spaces</span><strong>{{ slots|length }}</strong></div>
+  <div class="stat-card"><span>Available</span><strong class="green-text" data-count="Available">{{ counts['Available'] }}</strong></div>
+  <div class="stat-card"><span>Reserved</span><strong data-count="Reserved">{{ counts['Reserved'] }}</strong></div>
+  <div class="stat-card"><span>Occupied</span><strong data-count="Occupied">{{ counts['Occupied'] }}</strong></div>
+  <div class="stat-card"><span>Time exceeded</span><strong class="red-text" data-count="Time Limit Exceeded">{{ counts['Time Limit Exceeded'] }}</strong></div>
+</section>
+<div class="parking-legend">
+  <span><i class="legend-square available"></i> Available</span>
+  <span><i class="legend-square reserved"></i> Reserved</span>
+  <span><i class="legend-square occupied"></i> Occupied</span>
+  <span><i class="legend-square exceeded"></i> Time limit exceeded</span>
+</div>
+{% include '_parking_board.html' %}
+{% endblock %}

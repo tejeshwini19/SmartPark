@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Admin dashboard | SMARTPARK{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">CONTROL CENTRE</div><h1>Admin dashboard</h1><p class="muted">Monitor multiple parking locations, live slot layouts, overstays and payment verification.</p></div><div class="admin-heading-actions"><a class="button primary" href="{{ url_for('admin_payments') }}">Verify UPI{% if stats['pending'] %} · {{ stats['pending'] }}{% endif %}</a><a class="button secondary" href="{{ url_for('admin_locations') }}">Manage locations</a></div></div>
+<section class="stat-grid admin-stat-grid">
+  <div class="stat-card"><span>Total customers</span><strong>{{ stats['customers'] }}</strong></div><div class="stat-card"><span>Active locations</span><strong>{{ stats['locations'] }}</strong></div><div class="stat-card"><span>Spaces at selected location</span><strong>{{ stats['slots'] }}</strong></div><div class="stat-card"><span>Available</span><strong class="green-text">{{ stats['available'] }}</strong></div><div class="stat-card"><span>Reserved</span><strong>{{ stats['reserved'] }}</strong></div><div class="stat-card"><span>Occupied</span><strong>{{ stats['occupied'] }}</strong></div><div class="stat-card"><span>Time exceeded</span><strong class="red-text">{{ stats['exceeded'] }}</strong></div>
+</section>
+{% if locations %}<form method="get" action="{{ url_for('admin_dashboard') }}" class="admin-location-filter"><label for="admin-location-select">Choose parking location</label><select id="admin-location-select" name="location_id" onchange="this.form.submit()">{% for loc in locations %}<option value="{{ loc['id'] }}" {% if selected_location and selected_location['id']==loc['id'] %}selected{% endif %}>{{ loc['name'] }}{% if not loc['is_active'] %} (Inactive){% endif %}</option>{% endfor %}</select><a class="button secondary small-button" href="{{ url_for('admin_locations') }}">+ Add location</a></form>{% endif %}
+{% if selected_location %}
+  <section class="location-map-panel admin-location-map-panel"><div class="location-map-copy"><div class="eyebrow">SELECTED LOCATION</div><h2>{{ selected_location['name'] }}</h2><p>{{ selected_location['address'] }}</p><small>{{ '%.5f'|format(selected_location['latitude']) }}, {{ '%.5f'|format(selected_location['longitude']) }}</small><a class="button secondary" href="{{ url_for('admin_edit_location', location_id=selected_location['id']) }}">Edit location</a></div><div class="location-map-frame"><iframe title="Map showing {{ selected_location['name'] }}" src="{{ map_embed_url }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></section>
+  {% include '_parking_board.html' %}
+  <div class="section-heading"><h2>Manual slot controls · {{ selected_location['name'] }}</h2><span class="muted small">Active customer reservations cannot be overwritten.</span></div>
+  <div class="admin-slot-grid">{% for slot in slots %}<div class="admin-slot"><div><b>{{ slot['slot_code'] }}</b><span class="status-pill">{{ slot['status'] }}</span></div>
+    {% if slot['status'] == 'Time Limit Exceeded' %}<small>Confirm vehicle departure using the live map controls.</small>
+    {% elif slot['status'] == 'Reserved' %}<small>Active customer reservation · {{ slot.get('vehicle_number') or 'Vehicle booking' }}</small>
+    {% else %}<form method="post" action="{{ url_for('admin_update_slot', slot_id=slot['id']) }}"><select name="status"><option value="Available" {% if slot['status']=='Available' %}selected{% endif %}>Available</option><option value="Occupied" {% if slot['status']=='Occupied' %}selected{% endif %}>Occupied</option></select><button class="button small-button secondary" type="submit">Update</button></form>{% endif %}
+  </div>{% endfor %}</div>
+{% else %}<div class="empty-locations"><h2>No parking locations yet</h2><p>Add a location to create its parking spaces.</p><a class="button primary" href="{{ url_for('admin_locations') }}">Add first location</a></div>{% endif %}
+<div class="section-heading"><h2>Recent bookings across all locations</h2></div>
+<div class="table-wrap"><table><thead><tr><th>Booking ID</th><th>Customer</th><th>Location / Slot</th><th>Vehicle</th><th>Expected exit</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+{% for b in recent %}<tr><td>{{ b['booking_code'] }}</td><td>{{ b['customer_name'] }}</td><td>{{ b['location_name'] }}<small>{{ b['slot_code'] }}</small></td><td>{{ b['vehicle_number'] }}</td><td>{{ b['expected_exit_time'] }}</td><td>₹{{ '%.2f'|format(b['amount']) }}</td><td>{{ b['booking_status'] }}</td></tr>{% else %}<tr><td colspan="7" class="empty-cell">No bookings yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

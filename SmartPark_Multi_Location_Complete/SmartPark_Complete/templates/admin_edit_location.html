@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Edit location | SMARTPARK{% endblock %}
+{% block content %}
+<div class="narrow-shell"><a class="back-link" href="{{ url_for('admin_locations') }}">← Back to locations</a><section class="detail-card edit-location-card"><div class="eyebrow">ADMIN · EDIT LOCATION</div><h1>Edit parking location</h1>
+<form method="post" class="form-stack">
+  <label>Location name<input name="name" value="{{ location['name'] }}" required minlength="3"></label>
+  <label>Full address<input name="address" value="{{ location['address'] }}" required minlength="5"></label>
+  <label>Description<textarea name="description" rows="3">{{ location['description'] }}</textarea></label>
+  <div class="form-row"><label>Latitude<input type="number" name="latitude" step="any" min="-90" max="90" value="{{ location['latitude'] }}" required></label><label>Longitude<input type="number" name="longitude" step="any" min="-180" max="180" value="{{ location['longitude'] }}" required></label></div>
+  <label class="checkbox-label"><input type="checkbox" name="is_active" {% if location['is_active'] %}checked{% endif %}> Show this location to customers</label>
+  <button class="button primary full" type="submit">Save location changes</button>
+</form></section></div>
+{% endblock %}

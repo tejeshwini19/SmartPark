@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}SMARTPARK | Smart Parking{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">SMART PARKING · SIMPLE RESERVATION</div>
+    <h1>Find your space.<br><span>Park with ease.</span></h1>
+    <p>Choose a parking location, view its live slot map, reserve a space, and track your payment from one simple dashboard.</p>
+    <div class="hero-actions"><a class="button primary" href="{{ url_for('register') }}">Get started</a><a class="button secondary" href="{{ url_for('login') }}">I already have an account</a></div>
+    <div class="hero-note">₹20 per hour · Multiple parking locations · Mobile friendly</div>
+  </div>
+  <div class="hero-art"><div class="parking-sign">P</div><div class="road-line"></div><div class="mini-car"><span></span></div><div class="hero-art-label">YOUR SPACE IS WAITING</div></div>
+</section>
+<section class="feature-grid">
+  <article class="feature-card"><div class="feature-icon">▦</div><h3>Multiple locations</h3><p>Choose a parking area and view the slots assigned to that location.</p></article>
+  <article class="feature-card"><div class="feature-icon">↗</div><h3>Easy booking</h3><p>Choose a slot, enter vehicle details and reserve it for up to 12 hours.</p></article>
+  <article class="feature-card"><div class="feature-icon">✓</div><h3>Clear payment status</h3><p>UPI stays pending until an admin checks the real transaction. Card is demo-only.</p></article>
+</section>
+{% endblock %}

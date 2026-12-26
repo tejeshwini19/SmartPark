@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 190" role="img" aria-label="Top view of a parked car">
+  <rect x="18" y="7" width="84" height="176" rx="29" fill="#cf6e76" stroke="#821e29" stroke-width="5"/>
+  <path d="M28 53 Q30 30 47 26 H73 Q90 30 92 53 V69 H28Z" fill="#ffe4e6" stroke="#821e29" stroke-width="3"/>
+  <path d="M29 123 H91 V143 Q89 158 73 162 H47 Q31 158 29 143Z" fill="#ffe4e6" stroke="#821e29" stroke-width="3"/>
+  <path d="M25 79 H95 M25 112 H95" stroke="#821e29" stroke-width="3" opacity=".45"/>
+  <rect x="8" y="48" width="13" height="34" rx="5" fill="#28332d"/>
+  <rect x="99" y="48" width="13" height="34" rx="5" fill="#28332d"/>
+  <rect x="8" y="128" width="13" height="34" rx="5" fill="#28332d"/>
+  <rect x="99" y="128" width="13" height="34" rx="5" fill="#28332d"/>
+  <rect x="31" y="12" width="17" height="6" rx="3" fill="#fff7d6"/>
+  <rect x="72" y="12" width="17" height="6" rx="3" fill="#fff7d6"/>
+  <rect x="31" y="172" width="17" height="6" rx="3" fill="#fff" opacity=".9"/>
+  <rect x="72" y="172" width="17" height="6" rx="3" fill="#fff" opacity=".9"/>
+  <path d="M43 87 H77" stroke="#821e29" stroke-width="2" opacity=".45"/>
+</svg>

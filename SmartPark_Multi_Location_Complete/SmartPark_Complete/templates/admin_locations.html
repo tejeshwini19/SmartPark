@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Manage locations | SMARTPARK{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">ADMIN · LOCATION MANAGEMENT</div><h1>Parking locations</h1><p class="muted">Add new parking areas or update their address and map coordinates. Each new location gets its own slots.</p></div><a class="button secondary" href="{{ url_for('admin_dashboard') }}">Admin dashboard</a></div>
+<div class="admin-location-layout">
+  <section class="detail-card add-location-card">
+    <div class="eyebrow">ADD NEW LOCATION</div><h2>Create a parking area</h2>
+    <form method="post" class="form-stack">
+      <label>Location name<input name="name" required minlength="3" placeholder="Example: City Centre Mall Parking"></label>
+      <label>Full address<input name="address" required minlength="5" placeholder="Building, road, area, city, state"></label>
+      <label>Short description<textarea name="description" rows="3" placeholder="Visitor parking near the main entrance"></textarea></label>
+      <div class="form-row"><label>Latitude<input type="number" name="latitude" step="any" min="-90" max="90" required placeholder="12.9716"></label><label>Longitude<input type="number" name="longitude" step="any" min="-180" max="180" required placeholder="77.5946"></label></div>
+      <label>Number of parking slots<input type="number" name="slot_count" min="1" max="100" value="12" required></label>
+      <small>Find coordinates by right-clicking the exact place in Google Maps or OpenStreetMap. Use decimal latitude and longitude.</small>
+      <button class="button primary full" type="submit">Add location and create slots</button>
+    </form>
+  </section>
+  <section class="admin-location-list"><div class="section-heading"><h2>Existing locations</h2><span class="muted small">{{ locations|length }} total</span></div>
+    {% for loc in locations %}
+      <article class="admin-location-item"><div class="admin-location-item-main"><div><strong>{{ loc['name'] }}</strong><span class="status-pill {% if loc['is_active'] %}status-verified{% else %}status-rejected{% endif %}">{% if loc['is_active'] %}Active{% else %}Inactive{% endif %}</span></div><p>{{ loc['address'] }}</p><small>{{ loc['slot_count'] }} slots · {{ '%.5f'|format(loc['latitude']) }}, {{ '%.5f'|format(loc['longitude']) }}</small></div><a class="button secondary small-button" href="{{ url_for('admin_edit_location', location_id=loc['id']) }}">Edit</a></article>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

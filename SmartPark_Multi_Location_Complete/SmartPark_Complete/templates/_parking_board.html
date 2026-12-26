@@ -1,0 +1,54 @@
+<section class="live-parking-board"
+         data-live-parking-board
+         data-status-url="{{ url_for('parking_status_api', location_id=location['id']) }}"
+         data-signature="{{ live_signature }}">
+  <div class="live-board-heading">
+    <div>
+      <div class="eyebrow">LIVE PARKING MAP</div>
+      <h2>{{ location['name'] }} · Parking spaces</h2>
+      <p class="muted">Only slots at this location are shown. The board checks the database every 10 seconds.</p>
+    </div>
+    <div class="live-board-meta"><span class="live-indicator"><i></i> LIVE</span><small data-live-updated>Checking for updates…</small></div>
+  </div>
+  <div class="parking-map-shell">
+    <div class="parking-entry-label"><span>↓</span> ENTRY / EXIT</div>
+    <div class="parking-map-grid">
+      {% for slot in slots %}
+        {% if loop.index0 == 6 %}<div class="parking-drive-aisle"><span>DRIVE AISLE</span><span>↔</span><span>DRIVE AISLE</span></div>{% endif %}
+        <article class="parking-bay {{ slot['status_class'] }}" data-slot-id="{{ slot['id'] }}" data-overdue-seconds="{{ slot['overdue_seconds'] }}">
+          <div class="parking-bay-heading"><strong>{{ slot['slot_code'] }}</strong><span class="parking-status-pill">{{ slot['status'] }}</span></div>
+          <div class="parking-bay-visual">
+            {% if slot['status'] == 'Available' %}<img src="{{ url_for('static', filename='images/car-available.svg') }}" alt="Empty available parking bay"><span class="bay-visual-caption">Ready to book</span>
+            {% elif slot['status'] == 'Time Limit Exceeded' %}<img src="{{ url_for('static', filename='images/car-overdue.svg') }}" alt="Car in parking bay, time limit exceeded"><span class="bay-visual-caption overdue-caption">Time limit exceeded</span>
+            {% elif slot['status'] == 'Reserved' %}<img src="{{ url_for('static', filename='images/car-reserved.svg') }}" alt="Reserved car in parking bay"><span class="bay-visual-caption">Reserved vehicle</span>
+            {% else %}<img src="{{ url_for('static', filename='images/car-occupied.svg') }}" alt="Vehicle occupying parking bay"><span class="bay-visual-caption">Currently occupied</span>{% endif %}
+          </div>
+          {% if slot.get('booking_code') %}
+            <div class="parking-bay-details"><strong>{{ slot['vehicle_number'] }}</strong><small>{{ slot['vehicle_type'] }}{% if slot.get('customer_name') %} · {{ slot['customer_name'] }}{% endif %}</small><small>Expected exit: {{ slot['expected_exit_time'] }}</small>
+              {% if slot['is_overdue'] %}<span class="overdue-counter" data-overdue-counter>Exceeded by {{ slot['overdue_label'] }}</span>
+              {% elif slot['booking_status'] == 'Pending Verification' %}<span class="booking-note">Payment verification pending</span>
+              {% elif slot['booking_status'] == 'Pending Payment' %}<span class="booking-note">Payment pending</span>
+              {% else %}<span class="booking-note">Booking confirmed</span>{% endif %}
+            </div>
+          {% else %}<div class="parking-bay-details"><small>{% if slot['status'] == 'Available' %}No vehicle assigned{% else %}Manual occupancy status{% endif %}</small></div>{% endif %}
+          {% if allow_booking and slot['status'] == 'Available' %}
+            <details class="slot-reserve-details"><summary>Reserve this slot</summary>
+              <form method="post" action="{{ url_for('create_booking', slot_id=slot['id']) }}" class="slot-form">
+                <label>Vehicle number<input name="vehicle_number" placeholder="KA01AB1234" required minlength="5" maxlength="15"></label>
+                <label>Vehicle type<select name="vehicle_type"><option>Car</option><option>Bike</option><option>Scooter</option><option>Other</option></select></label>
+                <label>Duration<select name="hours">{% for h in range(1,13) %}<option value="{{ h }}">{{ h }} hour{% if h > 1 %}s{% endif %} · ₹{{ h*20 }}</option>{% endfor %}</select></label>
+                <button class="button primary full" type="submit">Confirm reservation</button>
+              </form>
+            </details>
+          {% elif not allow_booking and slot['status'] == 'Time Limit Exceeded' and slot['booking_status'] == 'Confirmed' %}
+            <form method="post" action="{{ url_for('admin_release_overdue_slot', slot_id=slot['id']) }}" class="release-overdue-form" onsubmit="return confirm('Confirm that the vehicle has left this parking space? The slot will become Available.');"><button class="button release-button full" type="submit">Confirm departure &amp; release</button></form>
+          {% elif not allow_booking and slot['status'] == 'Time Limit Exceeded' %}<span class="admin-availability-note">Resolve pending payment before release</span>
+          {% elif not allow_booking and slot['status'] == 'Available' %}<span class="admin-availability-note">Available for booking</span>
+          {% else %}<span class="admin-availability-note">{% if slot['status'] == 'Time Limit Exceeded' %}Awaiting administrator action{% else %}Not available for booking{% endif %}</span>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+    <div class="parking-exit-label">EXIT →</div>
+  </div>
+  <p class="live-board-footnote">A slot changes when a booking is created, cancelled, completed or manually updated. Overdue spaces stay unavailable until an administrator confirms the vehicle has departed.</p>
+</section>
